@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GenericAgent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<!-- Sidebar overlay (mobile) -->
+<div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-top">
+    <!-- Logo -->
+    <div class="sidebar-header">
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" opacity="0.15" fill="currentColor"/>
+          <path d="M13 2.5V8l2.5-2.5M11 21.5V16l-2.5 2.5M2.5 13H8L5.5 10.5M21.5 11H16l2.5 2.5"/>
+        </svg>
+        <span class="logo-text">GenericAgent</span>
+      </div>
+      <button class="icon-btn" onclick="toggleSidebar()" title="收起侧边栏">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+
+    <!-- New Chat -->
+    <button class="new-chat-btn" onclick="createSession()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Chat
+    </button>
+
+    <!-- Session List -->
+    <div class="session-list" id="session-list"></div>
+
+    <!-- Nav -->
+    <nav class="nav-section">
+      <div class="nav-label">功能</div>
+      <button class="nav-item" onclick="showLLMPanel()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/><circle cx="12" cy="10" r="1"/></svg>
+        LLM 切换
+      </button>
+      <button class="nav-item" onclick="showHistoryPanel()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        历史恢复
+      </button>
+      <button class="nav-item" onclick="launchPet()">
+        <span class="nav-icon">🐱</span>
+        桌面宠物
+      </button>
+
+      <div class="nav-label" style="margin-top:12px">自主模式</div>
+      <button class="nav-item" id="autonomous-btn" onclick="toggleAutonomous()">
+        <span class="nav-icon" id="autonomous-icon">🔴</span>
+        <span id="autonomous-label">启用自主行动</span>
+      </button>
+
+      <div class="nav-label" style="margin-top:12px">状态监控</div>
+      <div class="status-monitor" id="status-monitor">
+        <div class="monitor-row"><span class="monitor-key">LLM</span><span class="monitor-val" id="mon-llm">--</span></div>
+        <div class="monitor-row"><span class="monitor-key">状态</span><span class="monitor-val" id="mon-status">idle</span></div>
+        <div class="monitor-row"><span class="monitor-key">空闲</span><span class="monitor-val" id="mon-idle">0s</span></div>
+        <div class="monitor-row"><span class="monitor-key">自主</span><span class="monitor-val" id="mon-auto">关</span></div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Bottom -->
+  <div class="sidebar-bottom">
+    <div class="sidebar-status" id="sidebar-status">
+      <div class="status-dot"></div>
+      <span>Ready</span>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main" id="main">
+  <!-- Mobile header -->
+  <header class="mobile-header">
+    <button class="icon-btn" onclick="toggleSidebar()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="mobile-title" id="mobile-title">GenericAgent</span>
+    <div style="width:36px"></div>
+  </header>
+
+  <!-- Top bar -->
+  <div class="top-bar" id="top-bar">
+    <div class="top-bar-left">
+      <button class="icon-btn sidebar-open-btn" onclick="toggleSidebar()" title="展开侧边栏">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span class="session-title-display" id="session-title-display"></span>
+    </div>
+    <div class="top-bar-right">
+      <!-- Running indicator (like Streamlit's running man) -->
+      <span class="running-indicator" id="running-indicator" style="display:none" title="运行中">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M10 22V16L7 13l2-4 4 2 3-1"/><path d="M17 10l-1 4-3 1"/></svg>
+      </span>
+
+      <!-- Stop button (always visible when running) -->
+      <button class="toolbar-btn stop-btn" id="stop-btn" onclick="abortTask()" style="display:none">
+        Stop
+      </button>
+
+      <!-- Hidden LLM name holder (for JS polling, not displayed) -->
+      <span id="llm-name" style="display:none">--</span>
+
+      <!-- More menu -->
+      <div class="toolbar-menu-wrap">
+        <button class="icon-btn" onclick="toggleToolbarMenu()" title="更多" id="toolbar-menu-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+        <div class="toolbar-dropdown" id="toolbar-dropdown">
+          <button onclick="showLLMPanel(); closeToolbarMenu()">🔄 切换 LLM</button>
+          <button onclick="showHistoryPanel(); closeToolbarMenu()">📋 历史恢复</button>
+          <button onclick="reinjectTools(); closeToolbarMenu()">🔧 重新注入工具</button>
+          <button onclick="launchPet(); closeToolbarMenu()">🐱 桌面宠物</button>
+          <button onclick="showSettingsPanel(); closeToolbarMenu()">⚙️ 设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat area -->
+  <div class="chat-area" id="chat-area">
+    <!-- Welcome screen -->
+    <div class="welcome" id="welcome">
+      <h1 class="welcome-title">What can I do for you?</h1>
+      <div class="welcome-pills">
+        <button class="pill" onclick="quickSend('帮我分析当前目录的项目结构')">分析项目</button>
+        <button class="pill" onclick="quickSend('帮我写一个Python脚本')">写代码</button>
+        <button class="pill" onclick="quickSend('搜索最新的AI新闻')">搜索网页</button>
+      </div>
+    </div>
+    <!-- Messages rendered here -->
+    <div class="messages" id="messages"></div>
+  </div>
+
+  <!-- Input area -->
+  <div class="input-area">
+    <div class="input-box" id="input-box">
+      <textarea id="chat-input" placeholder="输入任务..." rows="1"
+        onkeydown="handleInputKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+    <div class="input-footer" id="input-footer">
+      <div class="status-dot"></div>
+      <span id="footer-status">port: 5244</span>
+    </div>
+  </div>
+</main>
+
+<!-- Modal overlay -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title"></span>
+      <button class="icon-btn" onclick="closeModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Hidden element for launch.pyw idle_monitor compatibility -->
+<div id="last-reply-time" style="display:none">0</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
