@@ -7,7 +7,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-REQUIRED_ROOT_FILES = ["agentmain.py", "chatapp_common.py", "continue_cmd.py", "launch.pyw"]
+REQUIRED_ROOT_FILES = ["agentmain.py", "frontends/chatapp_common.py", "frontends/continue_cmd.py", "launch.pyw"]
 FILES = [
     "launch_web.pyw",
     "frontends/webapp.py",

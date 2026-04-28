@@ -6,7 +6,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
-REQUIRED_ROOT_FILES = ["agentmain.py", "chatapp_common.py", "continue_cmd.py", "launch_web.pyw", "frontends/webapp.py"]
+REQUIRED_ROOT_FILES = ["agentmain.py", "frontends/chatapp_common.py", "frontends/continue_cmd.py", "launch_web.pyw", "frontends/webapp.py"]
 REQUIRED_PACKAGES = ["flask", "flask_socketio", "webview"]
 
 
